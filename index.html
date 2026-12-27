@@ -1373,6 +1373,11 @@
       catch { b.textContent = 'Press ⌘C'; }
       setTimeout(() => (b.textContent = 'Copy'), 1800);
     }));
+
+    // Keep the address bar clean: section links still scroll, but #projects etc. don't stay in the URL
+    const cleanUrl = () => { if (location.hash) history.replaceState(null, '', location.pathname + location.search); };
+    document.addEventListener('click', e => { if (e.target.closest('a[href^="#"]')) setTimeout(cleanUrl, 0); });
+    addEventListener('load', () => setTimeout(cleanUrl, 0));
   })();
   </script>
 
