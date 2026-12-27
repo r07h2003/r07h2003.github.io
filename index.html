@@ -423,7 +423,15 @@
     .exp-side { display: flex; flex-direction: column; gap: 18px; }
     .exp-logo-tile { height: 112px; border-radius: 18px; background: var(--paper-2); display: flex; align-items: center; justify-content: center; padding: 0 22px; font-weight: 700; }
     .exp-logo-tile img { display: block; height: 26px; width: auto; max-width: 100%; filter: brightness(0); opacity: 0.85; }
-    .exp-logo-tile img.is-mygate { height: 32px; }
+    .exp-logo-tile.is-shark { background: #00a6b2; }
+    .exp-logo-tile.is-shark img { filter: brightness(0) invert(1); opacity: 1; }
+    .exp-logo-tile.is-mygate {
+      background:
+        radial-gradient(ellipse 75% 85% at 92% 108%, #ffca00 0%, #fde13a 32%, rgba(253, 225, 58, 0) 72%),
+        radial-gradient(ellipse 55% 60% at 25% 88%, #ffffff 0%, rgba(255, 255, 255, 0) 70%),
+        linear-gradient(180deg, #93d3ff 0%, #aee4ff 42%, #e4f7ff 100%);
+    }
+    .exp-logo-tile.is-mygate img { height: 32px; opacity: 1; }
     .exp-when { display: flex; flex-direction: column; gap: 8px; }
     .exp-main { max-width: 760px; min-width: 0; }
     .exp-main .details { margin-top: 22px; }
@@ -436,7 +444,7 @@
       .exp-side { gap: 14px; }
       .exp-logo-tile { width: 132px; height: 64px; padding: 0 16px; }
       .exp-logo-tile img { height: 20px; }
-      .exp-logo-tile img.is-mygate { height: 24px; }
+      .exp-logo-tile.is-mygate img { height: 24px; }
       .exp-when { flex-direction: row; flex-wrap: wrap; gap: 4px 16px; }
     }
 
@@ -835,7 +843,7 @@
 
         <article class="project exp reveal">
           <div class="exp-side">
-            <div class="exp-logo-tile"><img class="" src="assets/logos/sharkninja.svg" alt="SharkNinja logo" onerror="this.replaceWith('SharkNinja')"/></div>
+            <div class="exp-logo-tile is-shark"><img src="assets/logos/sharkninja.svg" alt="SharkNinja logo" onerror="this.replaceWith('SharkNinja')"/></div>
             <div class="exp-when">
               <div class="label">Sept 2026 – Dec 2026</div>
               <div class="label">Needham, MA</div>
@@ -856,7 +864,7 @@
 
         <article class="project exp reveal">
           <div class="exp-side">
-            <div class="exp-logo-tile"><img class="is-mygate" src="assets/logos/mygate.png" alt="Mygate logo" onerror="this.replaceWith('Mygate')"/></div>
+            <div class="exp-logo-tile is-mygate"><img src="assets/logos/mygate.png" alt="Mygate logo" onerror="this.replaceWith('Mygate')"/></div>
             <div class="exp-when">
               <div class="label">May 2024 – Jul 2025</div>
               <div class="label">Bangalore, India</div>
