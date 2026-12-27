@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  <script>document.documentElement.classList.replace("no-js", "js")</script>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>BackHome: A Walkable Digital Twin of Bengaluru · Rohan Harishchandrakar</title>
+  <meta name="description" content="BackHome turns real OpenStreetMap data into a walkable 3D model of MG Road and Brigade Road in Bengaluru. A working prototype by Rohan Harishchandrakar."/>
+  <meta property="og:title" content="BackHome · Walk the streets you miss"/>
+  <meta property="og:description" content="A walkable 3D model of MG Road and Brigade Road, Bengaluru, built from real OpenStreetMap data. Working prototype, in active development."/>
+  <meta property="og:type" content="article"/>
+  <meta property="og:url" content="https://r07h2003.github.io/backhome/"/>
+  <meta property="og:image" content="https://r07h2003.github.io/assets/backhome/hero.jpg"/>
+  <meta name="twitter:card" content="summary_large_image"/>
+  <meta name="theme-color" content="#ffffff"/>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23c8533a'/%3E%3Ctext x='32' y='41' font-family='Georgia,serif' font-size='26' font-weight='700' fill='white' text-anchor='middle'%3ERH%3C/text%3E%3C/svg%3E"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700;1,900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    /* Same tokens, type and components as the main portfolio (index.html) */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #ffffff; --paper: #f6f3ee; --paper-2: #ebe5db; --card: #f6f3ee;
+      --ink: #141210; --ink-2: #2b2824; --muted: #6f6a63;
+      --line: #e3ddd3; --line-strong: #d3cbbf;
+      --accent: #f24a1e; --accent-ink: #cf3a10;
+      --city: #6c5ce7; --city-bg: #f1effd; --green: #3fa45b;
+      --brand: var(--city);
+      --font-display: 'Playfair Display', Georgia, serif;
+      --font-body: 'Inter', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --container: 1240px;
+      --gutter: clamp(20px, 5vw, 56px);
+      --section-y: clamp(88px, 12vw, 160px);
+      --radius: 20px;
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    html { scroll-behavior: smooth; scroll-padding-top: 96px; }
+    body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.65; -webkit-font-smoothing: antialiased; font-variant-numeric: lining-nums; overflow-x: clip; }
+    body::before { content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 1000; opacity: 0.05; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; }
+    ::selection { background: var(--accent); color: #fff; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+    .container { max-width: var(--container); margin: 0 auto; padding: 0 var(--gutter); }
+    section, header { position: relative; }
+
+    .label { font-family: var(--font-mono); font-size: 11px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+    .label .num { color: var(--brand); margin-right: 10px; }
+    .heading { font-family: var(--font-display); font-size: clamp(52px, 8vw, 112px); font-weight: 900; line-height: 0.9; letter-spacing: -0.03em; margin-top: 16px; }
+    .heading em { display: block; font-style: italic; color: var(--brand); }
+    .heading.sm { font-size: clamp(44px, 6vw, 84px); }
+    .lead { font-size: clamp(17px, 1.6vw, 20px); line-height: 1.8; color: var(--muted); }
+    .lead strong { color: var(--ink); font-weight: 600; }
+    .kicker { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--brand); }
+
+    .btn { display: inline-flex; align-items: center; gap: 10px; padding: 14px 26px; font-family: var(--font-body); font-size: 14px; font-weight: 600; text-decoration: none; border-radius: 100px; border: 1px solid transparent; cursor: pointer; transition: transform 0.3s var(--ease), background 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.3s; }
+    .btn .arrow { transition: transform 0.3s var(--ease); }
+    .btn:hover { transform: translateY(-2px); }
+    .btn:hover .arrow { transform: translateX(4px); }
+    .btn-dark { background: var(--ink); color: var(--paper); }
+    .btn-line { color: var(--ink); border-color: var(--line-strong); }
+    .btn-line:hover { border-color: var(--ink); }
+    .text-link { font-family: var(--font-mono); font-size: 12px; font-weight: 500; letter-spacing: 0.06em; color: var(--accent-ink); text-decoration: none; display: inline-flex; align-items: center; gap: 8px; background-image: linear-gradient(currentColor, currentColor); background-size: 0% 1px; background-position: 0 100%; background-repeat: no-repeat; padding-bottom: 3px; transition: background-size 0.4s var(--ease), gap 0.3s var(--ease); }
+    .text-link:hover { background-size: 100% 1px; gap: 12px; }
+
+    /* NAV (same pill as the portfolio) */
+    .progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 300; background: var(--accent); transform-origin: 0 50%; transform: scaleX(0); }
+    .nav { position: fixed; top: 18px; left: 50%; z-index: 200; transform: translateX(-50%); display: flex; align-items: center; gap: 4px; padding: 6px; background: rgba(20,18,16,0.86); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(255,255,255,0.08); border-radius: 100px; box-shadow: 0 12px 40px -12px rgba(0,0,0,0.35); white-space: nowrap; }
+    .nav-logo { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--accent); color: #fff; font-family: var(--font-display); font-weight: 700; font-size: 14px; text-decoration: none; margin-right: 4px; transition: transform 0.4s var(--ease); }
+    .nav-logo:hover { transform: rotate(-12deg) scale(1.05); }
+    .nav-links { display: flex; gap: 2px; list-style: none; }
+    .nav-links a { display: block; padding: 9px 15px; color: rgba(255,255,255,0.72); text-decoration: none; font-size: 13px; font-weight: 500; border-radius: 100px; transition: color 0.2s, background 0.2s; }
+    .nav-links a:hover { color: #fff; background: rgba(255,255,255,0.1); }
+    .nav-links a.active { color: #fff; background: rgba(255,255,255,0.14); }
+    .nav-divider { width: 1px; height: 22px; background: rgba(255,255,255,0.18); margin: 0 6px; }
+    .nav-back { color: #fff; text-decoration: none; font-size: 13px; font-weight: 500; padding: 9px 15px; border-radius: 100px; background: rgba(255,255,255,0.1); transition: background 0.2s; }
+    .nav-back:hover { background: rgba(255,255,255,0.18); }
+
+    /* HERO */
+    .cs-hero { padding: 150px 0 0; background: var(--city-bg); overflow: hidden; }
+    .cs-hero-top { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: clamp(32px, 6vw, 90px); align-items: end; }
+    .cs-hero .heading { font-size: clamp(64px, 11vw, 150px); }
+    .tagline { font-family: var(--font-display); font-style: italic; font-size: clamp(26px, 3vw, 38px); line-height: 1.2; color: var(--ink); }
+    .cs-meta { display: flex; flex-direction: column; gap: 18px; padding-bottom: 12px; }
+    .status-chip { display: inline-flex; align-items: center; gap: 10px; align-self: flex-start; padding: 8px 14px; border-radius: 100px; background: #fff; border: 1px solid rgba(20,18,16,0.08); font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
+    .live-dot { position: relative; width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+    .live-dot::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: var(--green); animation: ping 2s ease-out infinite; }
+    .cs-note { font-size: 13.5px; color: var(--muted); line-height: 1.6; max-width: 360px; }
+    .shot-frame { margin-top: clamp(48px, 6vw, 80px); border-radius: 22px 22px 0 0; overflow: hidden; background: #111; box-shadow: 0 40px 90px -40px rgba(20,18,16,0.55); border: 1px solid rgba(20,18,16,0.12); border-bottom: 0; }
+    .shot-bar { display: flex; align-items: center; gap: 7px; padding: 12px 16px; background: #1b1a19; }
+    .shot-bar i { width: 10px; height: 10px; border-radius: 50%; background: #3a3835; }
+    .shot-bar span { margin-left: 12px; font-family: var(--font-mono); font-size: 11px; color: rgba(246,243,238,0.5); letter-spacing: 0.04em; }
+    .shot-frame img { width: 100%; height: auto; }
+    .caption { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.06em; color: var(--muted); margin-top: 12px; }
+
+    .section { padding: var(--section-y) 0; }
+    .section + .section { border-top: 1px solid var(--line); }
+    .two-col { display: grid; grid-template-columns: 5fr 7fr; gap: clamp(40px, 7vw, 110px); align-items: start; }
+    .sticky { position: sticky; top: 120px; }
+    .sticky .lead { margin-top: 26px; max-width: 420px; }
+
+    /* STORY */
+    .story .question { font-family: var(--font-display); font-size: clamp(30px, 3.6vw, 48px); line-height: 1.15; font-weight: 700; letter-spacing: -0.01em; }
+    .story .question em { color: var(--brand); }
+    .story-copy p { font-size: 17px; line-height: 1.9; color: var(--ink-2); }
+    .story-copy p + p { margin-top: 22px; }
+
+    /* METRICS */
+    .metrics { margin-top: 64px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .m { position: relative; padding: 28px 26px 24px; border-radius: var(--radius); background: var(--card); border: 1px solid var(--line); overflow: hidden; cursor: default; transition: border-color 0.3s, transform 0.4s var(--ease), box-shadow 0.4s var(--ease); }
+    .m:hover, .m:focus-within { border-color: var(--brand); box-shadow: 0 24px 50px -30px rgba(108,92,231,0.45); }
+    .js .m.reveal.is-in:hover { transform: translateY(-4px); }
+    .m-num { font-family: var(--font-display); font-size: clamp(42px, 4.4vw, 58px); font-weight: 900; line-height: 0.95; letter-spacing: -0.03em; color: var(--brand); }
+    .m-num small { font-size: 0.42em; font-weight: 700; color: var(--muted); letter-spacing: 0; margin-left: 4px; }
+    .m-label { margin-top: 12px; font-size: 14px; font-weight: 600; color: var(--ink); }
+    .m-detail { font-size: 13px; color: var(--muted); line-height: 1.55; max-height: 0; opacity: 0; overflow: hidden; transition: max-height 0.5s var(--ease), opacity 0.4s, margin 0.4s var(--ease); }
+    .m:hover .m-detail, .m:focus-within .m-detail { max-height: 120px; opacity: 1; margin-top: 8px; }
+    .m-hint { margin-top: 18px; }
+
+    /* FEATURE DEMO */
+    .demo { margin-top: 64px; display: grid; grid-template-columns: 0.9fr 1.1fr; gap: clamp(28px, 4vw, 56px); align-items: start; }
+    .feat-list { display: flex; flex-direction: column; gap: 8px; }
+    .feat { text-align: left; width: 100%; display: grid; grid-template-columns: 34px 1fr; gap: 6px 10px; padding: 18px 20px; border-radius: 16px; background: transparent; border: 1px solid var(--line); font: inherit; color: inherit; cursor: pointer; transition: background 0.3s, border-color 0.3s; }
+    .feat:hover { border-color: var(--line-strong); }
+    .feat[aria-selected="true"] { background: var(--card); border-color: var(--brand); }
+    .feat .fn { font-family: var(--font-display); font-style: italic; font-size: 18px; color: var(--brand); line-height: 1.3; }
+    .feat h3 { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.35; }
+    .feat p { grid-column: 2; font-size: 14px; color: var(--muted); line-height: 1.6; display: none; }
+    .feat[aria-selected="true"] p { display: block; }
+    .no-js .feat p { display: block; }
+    .stage { position: sticky; top: 110px; }
+    .stage-frame { position: relative; border-radius: 18px; overflow: hidden; background: #172a35; aspect-ratio: 16 / 10; border: 1px solid rgba(20,18,16,0.12); box-shadow: 0 30px 70px -40px rgba(20,18,16,0.6); }
+    .stage-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.03); transition: opacity 0.5s ease, transform 1s var(--ease); }
+    .stage-frame img.contain { object-fit: contain; background: #172a35; }
+    .stage-frame img.active { opacity: 1; transform: none; }
+    .no-js .stage-frame img:first-child { opacity: 1; transform: none; }
+    .stage-cap { margin-top: 12px; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.05em; color: var(--muted); min-height: 2.6em; }
+
+    /* GALLERY */
+    .gallery { margin-top: 64px; display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; }
+    .g { grid-column: span 2; margin: 0; }
+    .g.big { grid-column: span 4; }
+    .g.tall { grid-row: span 2; }
+    .g a { display: block; border-radius: 16px; overflow: hidden; background: #172a35; border: 1px solid rgba(20,18,16,0.1); }
+    .g img { width: 100%; height: 100%; aspect-ratio: 16 / 10; object-fit: cover; transition: transform 0.9s var(--ease); }
+    .g.square img { aspect-ratio: 1 / 1; }
+    .g a:hover img { transform: scale(1.04); }
+    .g figcaption { margin-top: 10px; display: flex; flex-direction: column; gap: 2px; }
+    .g figcaption strong { font-size: 14px; font-weight: 600; }
+    .g figcaption span { font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+    /* ARCHITECTURE */
+    .arch { margin-top: 64px; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 5vw, 72px); align-items: start; }
+    .pipeline { list-style: none; display: flex; flex-direction: column; }
+    .step { position: relative; padding: 0 0 26px 58px; }
+    .step:last-child { padding-bottom: 0; }
+    .step::before { content: ''; position: absolute; left: 19px; top: 40px; bottom: 0; width: 2px; background: linear-gradient(var(--brand), color-mix(in srgb, var(--brand) 25%, transparent)); transform-origin: top; transform: scaleY(0); transition: transform 0.8s var(--ease) 0.3s; }
+    .step:last-child::before { display: none; }
+    .is-in .step::before, .no-js .step::before { transform: scaleY(1); }
+    .step-dot { position: absolute; left: 0; top: 0; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--city-bg); color: var(--brand); font-family: var(--font-mono); font-size: 12px; font-weight: 500; border: 1px solid color-mix(in srgb, var(--brand) 30%, transparent); }
+    .step-box { padding: 14px 18px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); }
+    .step-box strong { display: block; font-size: 15px; font-weight: 600; }
+    .step-box span { display: block; font-size: 13px; color: var(--muted); line-height: 1.55; margin-top: 2px; }
+    .stack { display: flex; flex-direction: column; }
+    .stack-row { display: grid; grid-template-columns: 150px 1fr; gap: 16px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+    .stack-row:first-child { border-top: 1px solid var(--line); }
+    .stack-row .label { padding-top: 3px; }
+    .stack-row p { font-size: 15px; color: var(--ink-2); line-height: 1.6; }
+
+    /* CHALLENGES (same card style as the portfolio's principles) */
+    .principles { display: flex; flex-direction: column; gap: 14px; counter-reset: p; }
+    .principle { counter-increment: p; display: grid; grid-template-columns: 56px 1fr; gap: 8px; padding: 30px; border-radius: var(--radius); background: var(--card); border: 1px solid var(--line); transition: transform 0.4s var(--ease), border-color 0.3s, opacity 0.9s var(--ease); }
+    .principle:hover { border-color: var(--brand); }
+    .js .principle.reveal.is-in:hover { transform: translateX(6px); }
+    .principle::before { content: '0' counter(p); font-family: var(--font-display); font-style: italic; font-size: 28px; color: var(--brand); line-height: 1.1; }
+    .principle h3 { font-size: 19px; font-weight: 600; letter-spacing: -0.01em; margin-bottom: 8px; }
+    .principle p { font-size: 15px; color: var(--muted); line-height: 1.7; }
+
+    /* TIMELINE */
+    .timeline { margin-top: 64px; position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .phase { padding: 24px 24px 22px; border-radius: var(--radius); background: var(--card); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; }
+    .phase-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .phase-num { font-family: var(--font-display); font-style: italic; font-size: 28px; color: var(--brand); line-height: 1; }
+    .phase h3 { font-size: 16px; font-weight: 600; line-height: 1.4; letter-spacing: -0.01em; }
+    .pill { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; padding: 5px 10px; border-radius: 100px; white-space: nowrap; }
+    .pill.done { background: color-mix(in srgb, var(--green) 14%, transparent); color: #2b7a42; }
+    .pill.now { background: var(--brand); color: #fff; }
+    .pill.next { background: transparent; color: var(--ink-2); border: 1px solid var(--line-strong); }
+    .pill.far { background: transparent; color: var(--muted); border: 1px dashed var(--line-strong); }
+    .phase.is-future { background: transparent; border-style: dashed; }
+    .phase.is-future h3 { color: var(--ink-2); }
+    .legend { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 10px 22px; }
+    .legend span { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+
+    /* VISION */
+    .vision { background: var(--ink); color: var(--paper); }
+    .vision .label { color: rgba(246,243,238,0.55); }
+    .vision .heading em { color: #a99ff5; }
+    .vision .lead { color: rgba(246,243,238,0.72); }
+    .vision .lead strong { color: var(--paper); }
+    .future-tag { display: inline-flex; align-items: center; gap: 8px; margin-top: 28px; padding: 8px 14px; border-radius: 100px; border: 1px dashed rgba(246,243,238,0.35); font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(246,243,238,0.8); }
+    .future-list { list-style: none; display: flex; flex-direction: column; }
+    .future-list li { display: grid; grid-template-columns: 44px 1fr; gap: 10px; padding: 22px 0; border-bottom: 1px solid rgba(246,243,238,0.14); font-family: var(--font-display); font-size: clamp(20px, 2.2vw, 26px); font-weight: 700; line-height: 1.3; }
+    .future-list li:first-child { border-top: 1px solid rgba(246,243,238,0.14); }
+    .future-list li span { font-family: var(--font-mono); font-size: 12px; font-weight: 400; color: rgba(246,243,238,0.5); padding-top: 8px; }
+
+    /* HONEST SCOPE + CREDITS */
+    .scope { margin-top: 64px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .scope-card { padding: 28px 30px; border-radius: var(--radius); background: var(--card); border: 1px solid var(--line); }
+    .scope-card h3 { font-size: 17px; font-weight: 600; margin: 10px 0 12px; }
+    .scope-card ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .scope-card li { position: relative; padding-left: 20px; font-size: 14.5px; color: var(--ink-2); line-height: 1.65; }
+    .scope-card li::before { content: ''; position: absolute; left: 0; top: 0.8em; width: 9px; height: 2px; background: var(--brand); }
+    .credits { margin-top: 32px; font-size: 13px; color: var(--muted); line-height: 1.7; max-width: 860px; }
+    .credits a { color: var(--ink-2); }
+    .end-cta { margin-top: 48px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .end-cta .note { font-size: 13.5px; color: var(--muted); margin-left: 6px; }
+
+    .footer { padding: 26px 0 30px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.06em; color: var(--muted); }
+    .footer a { color: var(--ink-2); text-decoration: none; }
+
+    .js .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.9s var(--ease), transform 0.9s var(--ease), border-color 0.3s, box-shadow 0.5s var(--ease); }
+    .js .reveal.is-in { opacity: 1; transform: none; }
+    @keyframes ping { 0% { transform: scale(1); opacity: 0.7; } 80%, 100% { transform: scale(2.6); opacity: 0; } }
+
+    @media (max-width: 1100px) {
+      .metrics { grid-template-columns: repeat(2, 1fr); }
+      .timeline { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 900px) {
+      .nav { left: 12px; right: 12px; transform: none; justify-content: space-between; }
+      .nav-links, .nav-divider { display: none; }
+      .cs-hero { padding-top: 120px; }
+      .cs-hero-top, .two-col, .arch, .demo, .scope { grid-template-columns: 1fr; }
+      .sticky, .stage { position: static; }
+      .stage { order: -1; }
+      .gallery { grid-template-columns: 1fr 1fr; }
+      .g, .g.big { grid-column: span 2; }
+      .g.square { grid-column: span 1; }
+      .m-detail { max-height: none; opacity: 1; margin-top: 8px; }
+      .m-hint { display: none; }
+    }
+    @media (max-width: 600px) {
+      .metrics, .timeline { grid-template-columns: 1fr; }
+      .stack-row { grid-template-columns: 1fr; gap: 6px; }
+      .principle { grid-template-columns: 1fr; padding: 26px; }
+      .shot-frame { border-radius: 14px 14px 0 0; }
+      .shot-bar span { display: none; }
+      .g.square { grid-column: span 2; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .js .reveal { opacity: 1; transform: none; }
+      .step::before { transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress" aria-hidden="true"></div>
+
+  <nav class="nav" aria-label="Case study">
+    <a href="../index.html" class="nav-logo" aria-label="Back to portfolio">RH</a>
+    <ul class="nav-links">
+      <li><a href="#story">Story</a></li>
+      <li><a href="#features">Features</a></li>
+      <li><a href="#architecture">Architecture</a></li>
+      <li><a href="#challenges">Challenges</a></li>
+      <li><a href="#roadmap">Roadmap</a></li>
+    </ul>
+    <div class="nav-divider"></div>
+    <a href="../index.html#projects" class="nav-back">← Portfolio</a>
+  </nav>
+
+  <!-- HERO -->
+  <header class="cs-hero" id="top">
+    <div class="container">
+      <div class="cs-hero-top">
+        <div class="reveal">
+          <div class="label"><span class="num">Case study</span>Geospatial Engineering · Interactive 3D · Product Development</div>
+          <h1 class="heading">Back<em>Home.</em></h1>
+        </div>
+        <div class="cs-meta reveal">
+          <p class="tagline">Walk the streets you miss.</p>
+          <div class="status-chip"><span class="live-dot"></span>Working prototype · In active development</div>
+          <p class="cs-note">A walkable digital twin of Bengaluru, starting with MG Road and Brigade Road. It runs locally today; a public demo and source code are not yet published.</p>
+        </div>
+      </div>
+      <figure class="shot-frame reveal">
+        <div class="shot-bar" aria-hidden="true"><i></i><i></i><i></i><span>BackHome · MG Road + Brigade Road · local build</span></div>
+        <img src="../assets/backhome/hero.jpg" width="2400" height="1200" alt="Aerial view of the BackHome 3D model: thousands of grey building blocks around MG Road, Church Street, Residency Road and Brigade Road in central Bengaluru"/>
+      </figure>
+    </div>
+  </header>
+  <div class="container"><p class="caption">Screenshot from the running prototype, aerial overview at 820 m. Map data © OpenStreetMap contributors · ODbL.</p></div>
+
+  <!-- STORY -->
+  <section class="section story" id="story">
+    <div class="container two-col">
+      <div class="sticky reveal">
+        <div class="label"><span class="num">01</span>The story behind it</div>
+        <h2 class="heading sm">Home,<em>closer.</em></h2>
+      </div>
+      <div class="story-copy reveal">
+        <p class="question">What if you could walk through your neighbourhood even when you're <em>5,000 miles away?</em></p>
+        <p style="margin-top:32px">BackHome was born from the idea of making home feel a little closer for people living abroad. Whether it's revisiting familiar streets, walking past childhood landmarks or exploring the neighbourhoods we grew up in, the goal is to recreate the experience of physically being there.</p>
+        <p>Starting with MG Road and Brigade Road in Bengaluru, I developed an interactive, geographically grounded digital environment that transforms real-world mapping data into a walkable 3D experience.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- METRICS -->
+  <section class="section" id="numbers">
+    <div class="container">
+      <div class="reveal">
+        <div class="label"><span class="num">02</span>By the numbers</div>
+        <h2 class="heading sm">What's in<em>the model.</em></h2>
+      </div>
+      <div class="metrics">
+        <div class="m reveal" tabindex="0"><div class="m-num" data-count="4.1" data-dec="1">4.1<small>km²</small></div><div class="m-label">Geographical coverage</div><div class="m-detail">About 2.17 km east to west × 1.89 km north to south, around the MG Road × Brigade Road junction.</div></div>
+        <div class="m reveal" tabindex="0"><div class="m-num" data-count="2901">2,901</div><div class="m-label">Buildings modelled</div><div class="m-detail">Real OpenStreetMap footprints extruded into 3D, with courtyards preserved.</div></div>
+        <div class="m reveal" tabindex="0"><div class="m-num" data-count="2128">2,128</div><div class="m-label">Roads and pedestrian features</div><div class="m-detail">Carriageways, footways and paths, following every mapped bend.</div></div>
+        <div class="m reveal" tabindex="0"><div class="m-num" data-count="446">446</div><div class="m-label">Mapped locations</div><div class="m-detail">Trees, lamps, benches, entrances, bus stops, bicycle parking and drinking water.</div></div>
+        <div class="m reveal" tabindex="0"><div class="m-num" data-count="137">137</div><div class="m-label">Land-use areas</div><div class="m-detail">Parks, gardens and recreation grounds, outlined from their mapped boundaries.</div></div>
+        <div class="m reveal" tabindex="0"><div class="m-num" data-count="200">200<small>m</small></div><div class="m-label">Guided street exploration</div><div class="m-detail">The first 200 metres of Brigade Road from the MG Road junction, with checkpoints.</div></div>
+        <div class="m reveal" tabindex="0"><div class="m-num" data-count="36">36</div><div class="m-label">Mapped businesses along the route</div><div class="m-detail">Named places from OpenStreetMap on and around the walk, each linked to Street View.</div></div>
+        <div class="m reveal" tabindex="0"><div class="m-num" data-count="35">35</div><div class="m-label">Automated tests passed</div><div class="m-detail">Geometry, appearance, movement and façade checks, all passing on the current build.</div></div>
+      </div>
+      <p class="label m-hint reveal">Hover a number for the detail behind it</p>
+    </div>
+  </section>
+
+  <!-- FEATURES (interactive demo) -->
+  <section class="section" id="features">
+    <div class="container">
+      <div class="reveal">
+        <div class="label"><span class="num">03</span>What works today</div>
+        <h2 class="heading sm">Working<em>features.</em></h2>
+      </div>
+      <div class="demo">
+        <div class="feat-list reveal" role="tablist" aria-label="Working features">
+          <button class="feat" role="tab" aria-selected="true" data-shot="0"><span class="fn">01</span><h3>Interactive 3D city</h3><p>Real building footprints and street geometry sourced from OpenStreetMap.</p></button>
+          <button class="feat" role="tab" aria-selected="false" data-shot="1"><span class="fn">02</span><h3>Click-to-enter exploration</h3><p>Select a location from the aerial map and enter the virtual environment at human eye level.</p></button>
+          <button class="feat" role="tab" aria-selected="false" data-shot="2"><span class="fn">03</span><h3>First-person navigation</h3><p>Walk using arrow keys and WASD, look around with the mouse and explore freely.</p></button>
+          <button class="feat" role="tab" aria-selected="false" data-shot="3"><span class="fn">04</span><h3>Live minimap</h3><p>Track geographical position, surrounding streets and walking direction.</p></button>
+          <button class="feat" role="tab" aria-selected="false" data-shot="4"><span class="fn">05</span><h3>Aerial exploration</h3><p>Switch between walking, overhead navigation and free-flight modes.</p></button>
+          <button class="feat" role="tab" aria-selected="false" data-shot="2"><span class="fn">06</span><h3>Collision detection</h3><p>Prevent movement through ground-level building walls.</p></button>
+          <button class="feat" role="tab" aria-selected="false" data-shot="5"><span class="fn">07</span><h3>Guided Brigade Road experience</h3><p>Follow the first 200 metres from MG Road, with distance tracking and checkpoint navigation.</p></button>
+          <button class="feat" role="tab" aria-selected="false" data-shot="6"><span class="fn">08</span><h3>Interactive business discovery</h3><p>Identify 36 mapped businesses along the route.</p></button>
+          <button class="feat" role="tab" aria-selected="false" data-shot="5"><span class="fn">09</span><h3>Photographic integration</h3><p>Explore Mapillary street captures, historical photographs, location-specific Google Street View links and two verified photographic façade overlays.</p></button>
+          <button class="feat" role="tab" aria-selected="false" data-shot="7"><span class="fn">10</span><h3>Geospatial transparency</h3><p>Inspect building metadata, mapped materials and the distinction between recorded and estimated heights.</p></button>
+        </div>
+        <div class="stage reveal">
+          <div class="stage-frame">
+            <img class="active" src="../assets/backhome/aerial.jpg" alt="Aerial overview of the 3D city with the explore panel" data-cap="Overview mode: orbit, pan and zoom across 2,901 buildings."/>
+            <img src="../assets/backhome/click-to-enter.jpg" alt="Aerial map in pick mode with an MG × Brigade marker" loading="lazy" data-cap="Pick mode: click a street or open ground to enter at eye level."/>
+            <img src="../assets/backhome/walk.jpg" alt="First-person view walking down Brigade Road with business pins and a minimap" loading="lazy" data-cap="Walking Brigade Road at 100 m, with business pins and the live minimap."/>
+            <img class="contain" src="../assets/backhome/minimap.jpg" alt="Close-up of the circular north-up minimap with MG Road and Brigade Road in gold" loading="lazy" data-cap="The 200 m north-up minimap: MG Road and Brigade Road in gold, the arrow shows your heading."/>
+            <img src="../assets/backhome/fly.jpg" alt="Free-flight view 95 metres above the city" loading="lazy" data-cap="Fly mode, 95 m above ground: move above or through buildings."/>
+            <img src="../assets/backhome/photo-facade.jpg" alt="Street-level view at the MG Road junction with a photographic façade overlay of Cauvery Emporium" loading="lazy" data-cap="Brigade Road at 0 m: the guide, Street View links and a photo façade overlay (VGMax, 2025, CC0)."/>
+            <img class="contain" src="../assets/backhome/storefronts.jpg" alt="Nearby places list and business pins along Brigade Road" loading="lazy" data-cap="Nearby businesses with side and distance; each opens a Street View panorama."/>
+            <img src="../assets/backhome/height-evidence.jpg" alt="Height evidence view colouring buildings by how their height was derived" loading="lazy" data-cap="Height evidence: see which buildings use recorded heights and which are estimates."/>
+          </div>
+          <p class="stage-cap" aria-live="polite">Overview mode: orbit, pan and zoom across 2,901 buildings.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GALLERY -->
+  <section class="section" id="gallery">
+    <div class="container">
+      <div class="reveal">
+        <div class="label"><span class="num">04</span>Gallery · Real screenshots from the prototype</div>
+        <h2 class="heading sm">Inside<em>BackHome.</em></h2>
+      </div>
+      <div class="gallery">
+        <figure class="g big reveal"><a href="../assets/backhome/aerial.jpg" target="_blank" rel="noopener"><img src="../assets/backhome/aerial.jpg" alt="Aerial exploration of the 3D city" loading="lazy"/></a><figcaption><strong>Aerial exploration</strong><span>The whole 4.1 km² study area, labelled by street.</span></figcaption></figure>
+        <figure class="g square reveal"><a href="../assets/backhome/minimap.jpg" target="_blank" rel="noopener"><img src="../assets/backhome/minimap.jpg" alt="Minimap navigation" loading="lazy"/></a><figcaption><strong>Minimap navigation</strong><span>Position, nearby streets and heading, always north-up.</span></figcaption></figure>
+        <figure class="g reveal"><a href="../assets/backhome/walk.jpg" target="_blank" rel="noopener"><img src="../assets/backhome/walk.jpg" alt="First-person walking on Brigade Road" loading="lazy"/></a><figcaption><strong>First-person walking</strong><span>Eye-level on Brigade Road, 100 m from MG Road.</span></figcaption></figure>
+        <figure class="g reveal"><a href="../assets/backhome/photo-facade.jpg" target="_blank" rel="noopener"><img src="../assets/backhome/photo-facade.jpg" alt="Photographic façade reference on Brigade Road" loading="lazy"/></a><figcaption><strong>Photographic references</strong><span>A dated photo registered onto a mapped wall. Approximate, not a 3D reconstruction.</span></figcaption></figure>
+        <figure class="g reveal"><a href="../assets/backhome/storefronts.jpg" target="_blank" rel="noopener"><img src="../assets/backhome/storefronts.jpg" alt="Storefront discovery panel and pins" loading="lazy"/></a><figcaption><strong>Storefront discovery</strong><span>Mapped businesses by side and distance along the walk.</span></figcaption></figure>
+        <figure class="g reveal"><a href="../assets/backhome/click-to-enter.jpg" target="_blank" rel="noopener"><img src="../assets/backhome/click-to-enter.jpg" alt="Click-to-enter aerial map" loading="lazy"/></a><figcaption><strong>Click to enter</strong><span>Choose any open ground and drop in at eye level.</span></figcaption></figure>
+        <figure class="g reveal"><a href="../assets/backhome/fly.jpg" target="_blank" rel="noopener"><img src="../assets/backhome/fly.jpg" alt="Free flight above the city" loading="lazy"/></a><figcaption><strong>Free flight</strong><span>Compare blocks from any angle.</span></figcaption></figure>
+        <figure class="g reveal"><a href="../assets/backhome/height-evidence.jpg" target="_blank" rel="noopener"><img src="../assets/backhome/height-evidence.jpg" alt="Height evidence colour view" loading="lazy"/></a><figcaption><strong>Height evidence</strong><span>Where the skyline rests on data, and where on estimates.</span></figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ARCHITECTURE -->
+  <section class="section" id="architecture">
+    <div class="container">
+      <div class="reveal">
+        <div class="label"><span class="num">05</span>Technical architecture</div>
+        <h2 class="heading sm">From map data<em>to footsteps.</em></h2>
+      </div>
+      <div class="arch">
+        <ol class="pipeline reveal" aria-label="Data pipeline">
+          <li class="step"><div class="step-dot">01</div><div class="step-box"><strong>OpenStreetMap / Overpass API</strong><span>Buildings, highways and mapped details for one bounding box, saved with query, timestamp and checksum.</span></div></li>
+          <li class="step"><div class="step-dot">02</div><div class="step-box"><strong>Geospatial data processing</strong><span>osmtogeojson assembles multipolygons; clipping trims features to the study area and keeps courtyards.</span></div></li>
+          <li class="step"><div class="step-dot">03</div><div class="step-box"><strong>Coordinate transformation &amp; geometry generation</strong><span>Latitude and longitude become a local metre grid; footprints are extruded and roads become strips.</span></div></li>
+          <li class="step"><div class="step-dot">04</div><div class="step-box"><strong>Three.js / WebGL rendering</strong><span>Geometry is merged into batches while keeping an index back to each source feature.</span></div></li>
+          <li class="step"><div class="step-dot">05</div><div class="step-box"><strong>Interactive navigation &amp; collision detection</strong><span>Overview, walk and fly modes; a 40 m spatial grid keeps wall checks fast.</span></div></li>
+          <li class="step"><div class="step-dot">06</div><div class="step-box"><strong>Photographic references &amp; business discovery</strong><span>Mapillary, Wikimedia Commons photos, Street View deep links and 36 mapped businesses.</span></div></li>
+        </ol>
+        <div class="stack reveal">
+          <div class="stack-row"><div class="label">Frontend</div><p>React, TypeScript, JavaScript, Vite</p></div>
+          <div class="stack-row"><div class="label">3D rendering</div><p>Three.js, WebGL</p></div>
+          <div class="stack-row"><div class="label">Data engineering</div><p>Node.js, OpenStreetMap, Overpass API, GeoJSON</p></div>
+          <div class="stack-row"><div class="label">Geospatial</div><p>Coordinate transformations, polygon clipping, building extrusion, spatial indexing and geometry batching</p></div>
+          <div class="stack-row"><div class="label">Imagery</div><p>Mapillary, Wikimedia Commons, Google Street View deep links</p></div>
+          <div class="stack-row"><div class="label">Testing</div><p>35 passing automated tests</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHALLENGES -->
+  <section class="section" id="challenges">
+    <div class="container two-col">
+      <div class="sticky reveal">
+        <div class="label"><span class="num">06</span>Engineering challenges</div>
+        <h2 class="heading sm">Hard<em>problems.</em></h2>
+        <p class="lead">Six decisions that shaped the build. The rule behind all of them: <strong>only add what the map supports</strong>, and show visitors where the model relies on estimates.</p>
+      </div>
+      <div class="principles">
+        <div class="principle reveal"><div><h3>A correctly proportioned world</h3><p>Coordinates are projected into a local frame centred on 12.9725° N, 77.608° E, with one world unit equal to one metre for buildings, roads, camera speed and eye height. That flat approximation suits a 2 km area; I've noted it must be revisited before any city-wide expansion.</p></div></div>
+        <div class="principle reveal"><div><h3>Thousands of features, efficiently</h3><p>Multipolygon relations are assembled automatically, incomplete polygons are rejected with recorded warnings, and the renderer merges geometry into batches. Each batch keeps feature indices, so a click on any building still recovers its original OpenStreetMap record.</p></div></div>
+        <div class="principle reveal"><div><h3>Walking that feels like walking</h3><p>The walk starts on the map node shared by MG Road and Brigade Road. A 40 m spatial grid narrows collision checks, and each move is split into steps of at most 0.25 m so you can't slip through a wall. It's ground-level movement by design: no steps, roofs or bridges yet.</p></div></div>
+        <div class="principle reveal"><div><h3>Incomplete height and appearance data</h3><p>Only 10 of 2,901 buildings had an explicit height, and 393 had floor counts (× 3.2 m). The other 2,498 use a building-type estimate. Rather than hide that, a height evidence view shows it, and unknown paint colours stay neutral instead of guessed.</p></div></div>
+        <div class="principle reveal"><div><h3>Aligning photos with real footprints</h3><p>For Mayo Hall, a four-corner perspective transform maps hand-traced openings onto one specific OSM wall, and a check disables the overlay if a data import changes that wall. On Brigade Road, two CC0 photographs sit on mapped walls as approximate flat patches.</p></div></div>
+        <div class="principle reveal"><div><h3>Accuracy vs. realism vs. performance</h3><p>Shadows are illustrative and can be switched off on lower-powered devices. Trees, lamps and benches render as lightweight map symbols, not invented 3D objects, and only the nearest 36 show at once. The result reads as a faithful massing model, not a photorealistic one.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ROADMAP -->
+  <section class="section" id="roadmap">
+    <div class="container">
+      <div class="reveal">
+        <div class="label"><span class="num">07</span>Product evolution</div>
+        <h2 class="heading sm">Built in<em>phases.</em></h2>
+      </div>
+      <div class="timeline">
+        <div class="phase reveal"><div class="phase-top"><span class="phase-num">01</span><span class="pill done">Complete</span></div><h3>Real-world geospatial data extraction</h3></div>
+        <div class="phase reveal"><div class="phase-top"><span class="phase-num">02</span><span class="pill done">Complete</span></div><h3>Interactive 3D city generation</h3></div>
+        <div class="phase reveal"><div class="phase-top"><span class="phase-num">03</span><span class="pill done">Complete</span></div><h3>First-person navigation and collision detection</h3></div>
+        <div class="phase reveal"><div class="phase-top"><span class="phase-num">04</span><span class="pill done">Complete</span></div><h3>Click-to-enter exploration and live minimap</h3></div>
+        <div class="phase reveal"><div class="phase-top"><span class="phase-num">05</span><span class="pill done">Complete</span></div><h3>Guided 200-metre Brigade Road experience</h3></div>
+        <div class="phase reveal"><div class="phase-top"><span class="phase-num">06</span><span class="pill now">In progress</span></div><h3>Photographic façade reconstruction</h3></div>
+        <div class="phase is-future reveal"><div class="phase-top"><span class="phase-num">07</span><span class="pill next">Planned</span></div><h3>Native Google Street View integration</h3></div>
+        <div class="phase is-future reveal"><div class="phase-top"><span class="phase-num">08</span><span class="pill far">Future research</span></div><h3>Photogrammetry and Gaussian splatting</h3></div>
+        <div class="phase is-future reveal"><div class="phase-top"><span class="phase-num">09</span><span class="pill far">Long-term vision</span></div><h3>City-wide and international expansion</h3></div>
+      </div>
+      <div class="legend reveal"><span><span class="pill done">Complete</span> working in the current build</span><span><span class="pill now">In progress</span> partly built</span><span><span class="pill next">Planned</span> not built yet</span></div>
+    </div>
+  </section>
+
+  <!-- VISION -->
+  <section class="section vision" id="vision">
+    <div class="container two-col">
+      <div class="reveal">
+        <div class="label"><span class="num">08</span>Future product vision</div>
+        <h2 class="heading sm">Anywhere,<em>any street.</em></h2>
+        <p class="lead" style="margin-top:26px">The ultimate goal is to create a platform where <strong>anyone can revisit a familiar neighbourhood from anywhere in the world.</strong></p>
+        <div class="future-tag">Future capabilities · not yet built</div>
+      </div>
+      <ul class="future-list reveal">
+        <li><span>01</span>Embedded 360-degree Google Street View navigation</li>
+        <li><span>02</span>Photorealistic building and storefront reconstruction</li>
+        <li><span>03</span>Gaussian splatting and photogrammetry</li>
+        <li><span>04</span>Environmental lighting, weather and spatial audio</li>
+        <li><span>05</span>Personal bookmarks and favourite locations</li>
+        <li><span>06</span>Expansion beyond Bengaluru into other cities worldwide</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- SCOPE -->
+  <section class="section" id="scope">
+    <div class="container">
+      <div class="reveal">
+        <div class="label"><span class="num">09</span>Where it stands</div>
+        <h2 class="heading sm">Honest<em>scope.</em></h2>
+      </div>
+      <div class="scope">
+        <div class="scope-card reveal">
+          <div class="label">Built and working</div>
+          <h3>Today's prototype</h3>
+          <ul>
+            <li>One area: MG Road and Brigade Road, from an OpenStreetMap snapshot taken 5 September 2026</li>
+            <li>Overview, click-to-enter walking, free flight, live minimap and wall collisions</li>
+            <li>A guided 200 m Brigade Road walk with 36 mapped businesses</li>
+            <li>Google Street View opens as external, location-specific links</li>
+            <li>35 automated tests passing</li>
+          </ul>
+        </div>
+        <div class="scope-card reveal">
+          <div class="label">Not claimed</div>
+          <h3>What it isn't (yet)</h3>
+          <ul>
+            <li>Not photorealistic: it's a geographically grounded massing model</li>
+            <li>No native Street View integration; the links don't texture the model</li>
+            <li>Photographs are dated archive images, not live street imagery</li>
+            <li>No city-wide coverage; flat terrain and estimated heights for most buildings</li>
+            <li>No public demo or published source code yet</li>
+          </ul>
+        </div>
+      </div>
+      <p class="credits reveal">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, available under the Open Database License. The façade overlay in the Brigade Road screenshots uses a photograph by <a href="https://commons.wikimedia.org/wiki/File:Brigade_Road_Bengaluru.jpg" target="_blank" rel="noopener">VGMax (6 July 2025)</a>, released under CC0. Street captures in the app are viewed through Mapillary's hosted player.</p>
+      <div class="end-cta reveal">
+        <a href="https://www.openstreetmap.org/#map=18/12.97510/77.60793" target="_blank" rel="noopener" class="btn btn-dark">See the junction on OpenStreetMap <span class="arrow">→</span></a>
+        <a href="../index.html#projects" class="btn btn-line">Back to all projects</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="container">
+    <footer class="footer">
+      <div>© 2026 Rohan Harishchandrakar · Hosted on GitHub Pages</div>
+      <a href="../index.html">← r07h2003.github.io</a>
+    </footer>
+  </div>
+
+  <script>
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Scroll progress bar
+    const bar = document.querySelector('.progress');
+    const onScroll = () => { const h = document.documentElement; bar.style.transform = `scaleX(${h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight)})`; };
+    addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+    // Count up a metric once it is revealed
+    const countUp = el => {
+      const target = parseFloat(el.dataset.count), dec = +(el.dataset.dec || 0);
+      const small = el.querySelector('small'); const suffix = small ? small.outerHTML : '';
+      if (reduceMotion) return;
+      const t0 = performance.now(), dur = 1400;
+      const tick = now => {
+        const k = Math.min(1, (now - t0) / dur), v = target * (1 - Math.pow(1 - k, 3));
+        el.innerHTML = v.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec }) + suffix;
+        if (k < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    };
+
+    // Scroll reveal (same behaviour as the portfolio)
+    const revealObs = new IntersectionObserver(entries => {
+      entries.filter(e => e.isIntersecting).forEach((entry, i) => {
+        setTimeout(() => {
+          entry.target.classList.add('is-in');
+          const n = entry.target.querySelector('[data-count]'); if (n) countUp(n);
+        }, i * 90);
+        revealObs.unobserve(entry.target);
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    document.querySelectorAll('.reveal').forEach(el => revealObs.observe(el));
+
+    // Feature demo: pick a feature, swap the screenshot
+    const feats = document.querySelectorAll('.feat');
+    const shots = document.querySelectorAll('.stage-frame img');
+    const cap = document.querySelector('.stage-cap');
+    feats.forEach(f => f.addEventListener('click', () => {
+      feats.forEach(x => x.setAttribute('aria-selected', x === f));
+      shots.forEach((s, i) => s.classList.toggle('active', i === +f.dataset.shot));
+      cap.textContent = shots[+f.dataset.shot].dataset.cap;
+    }));
+
+    // Active nav link
+    const links = document.querySelectorAll('.nav-links a');
+    const navObs = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id)); });
+    }, { rootMargin: '-50% 0px -50% 0px' });
+    ['story', 'features', 'architecture', 'challenges', 'roadmap'].forEach(id => navObs.observe(document.getElementById(id)));
+  </script>
+</body>
+</html>

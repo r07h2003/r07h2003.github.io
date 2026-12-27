@@ -38,8 +38,8 @@
       --navy: #1e3a5f;
       --rosco: #8b4513;
       --rosco-bg: #f8efe6;
-      --floof: #6c5ce7;
-      --floof-bg: #f1effd;
+      --city: #6c5ce7;
+      --city-bg: #f1effd;
       --green: #3fa45b;
 
       --font-display: 'Playfair Display', Georgia, serif;
@@ -263,15 +263,9 @@
     .d1 { animation-delay: 0.05s; } .d2 { animation-delay: 0.35s; } .d3 { animation-delay: 0.55s; } .d4 { animation-delay: 0.9s; }
 
     /* stats: an editorial row under the CTAs instead of floating boxes */
-    .hero-stats { display: flex; max-width: 580px; margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--line-strong); }
-    .hero-stat { flex: 1; padding-right: 20px; }
-    .hero-stat + .hero-stat { padding-left: 24px; border-left: 1px solid var(--line); }
-    .hero-stat .num { font-family: var(--font-display); font-size: clamp(38px, 3.6vw, 54px); font-weight: 900; line-height: 1; letter-spacing: -0.03em; }
-    .hero-stat .num sup { font-size: 0.5em; color: var(--accent); vertical-align: top; position: relative; top: 0.12em; }
-    .hero-stat .label { margin-top: 10px; font-size: 10px; }
 
     /* current role, under the stats */
-    .hero-now { display: flex; align-items: center; gap: 16px; max-width: 580px; margin-top: 28px; padding: 14px 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+    .hero-now { display: flex; align-items: center; gap: 16px; max-width: 580px; margin-top: 40px; padding: 14px 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
     .hero-now img { height: 18px; width: auto; flex-shrink: 0; filter: brightness(0); opacity: 0.85; }
     .hero-now .now-text { padding-left: 16px; border-left: 1px solid var(--line); min-width: 0; }
     .hero-now .label { display: flex; align-items: center; gap: 8px; font-size: 10px; }
@@ -373,6 +367,7 @@
     .skill-idx { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
     .skill-title { font-family: var(--font-display); font-size: 28px; font-weight: 700; margin: 14px 0 18px; letter-spacing: -0.01em; }
     .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+    .skill-top + .chips { margin-top: 18px; }
     .chip { font-size: 12.5px; line-height: 1.2; padding: 7px 12px; border: 1px solid var(--line); border-radius: 100px; background: var(--bg); color: var(--ink-2); }
 
     /* ── PROJECTS ── */
@@ -423,14 +418,47 @@
     .watch-link .play { width: 24px; height: 24px; border-radius: 50%; background: var(--accent); position: relative; flex-shrink: 0; }
     .watch-link .play::after { content: ''; position: absolute; left: 9px; top: 7px; border-style: solid; border-width: 5px 0 5px 8px; border-color: transparent transparent transparent #fff; }
 
-    /* ── SHOWCASE (Rosco / Floof) ── */
+    /* ── EXPERIENCE (cards reuse .project; two columns: logo + dates | role) ── */
+    .project.exp { grid-template-columns: 210px 1fr; gap: 56px; align-items: start; }
+    .exp-side { display: flex; flex-direction: column; gap: 18px; }
+    .exp-logo-tile { height: 112px; border-radius: 18px; background: var(--paper-2); display: flex; align-items: center; justify-content: center; padding: 0 22px; font-weight: 700; }
+    .exp-logo-tile img { display: block; height: 26px; width: auto; max-width: 100%; filter: brightness(0); opacity: 0.85; }
+    .exp-logo-tile img.is-mygate { height: 32px; }
+    .exp-when { display: flex; flex-direction: column; gap: 8px; }
+    .exp-main { max-width: 760px; min-width: 0; }
+    .exp-main .details { margin-top: 22px; }
+    .exp-main .details ul { gap: 14px; }
+    .exp-main .details li { font-size: 15px; line-height: 1.7; }
+    .exp-tags { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--line); }
+    @media (max-width: 1100px) { .project.exp { grid-template-columns: 180px 1fr; gap: 40px; } }
+    @media (max-width: 900px) {
+      .project.exp { grid-template-columns: 1fr; gap: 26px; }
+      .exp-side { gap: 14px; }
+      .exp-logo-tile { width: 132px; height: 64px; padding: 0 16px; }
+      .exp-logo-tile img { height: 20px; }
+      .exp-logo-tile img.is-mygate { height: 24px; }
+      .exp-when { flex-direction: row; flex-wrap: wrap; gap: 4px 16px; }
+    }
+
+    /* ── SHOWCASE (Rosco / BackHome) ── */
     .showcase { padding: var(--section-y) 0; overflow: hidden; }
     .showcase.rosco { background: var(--rosco-bg); --brand: var(--rosco); }
-    .showcase.floof { background: var(--floof-bg); --brand: var(--floof); }
+    .showcase.city { background: var(--city-bg); --brand: var(--city); }
     .showcase .label .num, .showcase .heading em, .showcase .kicker { color: var(--brand); }
     .showcase-grid { margin-top: 56px; display: grid; grid-template-columns: 1.1fr 0.9fr; gap: clamp(40px, 7vw, 100px); align-items: center; }
-    .showcase.floof .showcase-grid { grid-template-columns: 0.9fr 1.1fr; }
-    .showcase.floof .phone-col { order: -1; }
+    .showcase.city .showcase-grid { margin-top: 40px; align-items: start; }
+    .city-shot { display: block; margin-top: 48px; border-radius: 22px; overflow: hidden; background: #111; border: 1px solid rgba(20,18,16,0.12); box-shadow: 0 40px 90px -44px rgba(20,18,16,0.6); text-decoration: none; }
+    .city-shot .bar { display: flex; align-items: center; gap: 7px; padding: 12px 16px; background: #1b1a19; }
+    .city-shot .bar i { width: 10px; height: 10px; border-radius: 50%; background: #3a3835; }
+    .city-shot .bar span { margin-left: 12px; font-family: var(--font-mono); font-size: 11px; color: rgba(246,243,238,0.5); letter-spacing: 0.04em; }
+    .city-shot img { width: 100%; height: auto; transition: transform 1.2s var(--ease); }
+    .city-shot:hover img { transform: scale(1.025); }
+    .city-tagline { font-family: var(--font-display); font-style: italic; font-size: clamp(26px, 3vw, 38px); line-height: 1.2; margin-bottom: 20px; }
+    .city-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .city-stats .fact { padding: 22px 22px 20px; display: flex; flex-direction: column; gap: 10px; }
+    .city-stats .metric-num { font-size: clamp(38px, 4vw, 50px); color: var(--brand); }
+    .city-credit { margin-top: 12px; font-size: 10px; }
+    .city-ctas { display: flex; flex-wrap: wrap; gap: 12px; }
     .kicker { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 16px; }
     .facts { margin: 32px 0 36px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .fact { padding: 18px 20px; background: rgba(255,255,255,0.6); border: 1px solid rgba(20,18,16,0.06); border-radius: 14px; }
@@ -626,15 +654,12 @@
       .about-grid, .approach-grid, .contact-grid { grid-template-columns: 1fr; }
       .about-sticky, .approach-sticky { position: static; }
       .project { grid-template-columns: 1fr; padding: 30px 26px; gap: 24px; }
-      .showcase-grid, .showcase.floof .showcase-grid { grid-template-columns: 1fr; }
-      .showcase.floof .phone-col { order: 0; }
+      .showcase-grid, .showcase.city .showcase-grid { grid-template-columns: 1fr; }
       .dash-grid { grid-template-columns: 1fr; }
       .dash.wide .dash-meta { display: flex; padding: 30px 26px 32px; }
       .dash.wide .embed, .embed { height: 420px; }
     }
     @media (max-width: 600px) {
-      .hero-stat { padding-right: 12px; }
-      .hero-stat + .hero-stat { padding-left: 14px; }
       .hero-now { flex-direction: column; align-items: flex-start; gap: 10px; }
       .hero-now .now-text { padding-left: 0; border-left: 0; }
       .hero-now .role span { display: block; }
@@ -647,6 +672,8 @@
       .metric .text-link { margin: 0; }
       .metric-links { margin: 0; flex-wrap: wrap; }
       .contact-links a { font-size: 24px; }
+      .city-shot { border-radius: 14px; }
+      .city-shot .bar span { display: none; }
     }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
@@ -666,9 +693,10 @@
     <a href="#top" class="nav-logo" aria-label="Back to top">RH</a>
     <ul class="nav-links">
       <li><a href="#about">About</a></li>
-      <li><a href="#skills">Skills</a></li>
-      <li><a href="#projects">Work</a></li>
+      <li><a href="#experience">Experience</a></li>
+      <li><a href="#projects">Projects</a></li>
       <li><a href="#dashboards">Dashboards</a></li>
+      <li><a href="#skills">Skills</a></li>
       <li><a href="#contact">Contact</a></li>
     </ul>
     <div class="nav-divider"></div>
@@ -689,9 +717,10 @@
   <div class="mobile-menu" id="mobile-menu" aria-hidden="true">
     <ul>
       <li><a href="#about">About</a></li>
-      <li><a href="#skills">Skills</a></li>
-      <li><a href="#projects">Work</a></li>
+      <li><a href="#experience">Experience</a></li>
+      <li><a href="#projects">Projects</a></li>
       <li><a href="#dashboards">Dashboards</a></li>
+      <li><a href="#skills">Skills</a></li>
       <li><a href="#contact">Contact</a></li>
     </ul>
     <div class="socials">
@@ -723,24 +752,10 @@
               <a href="resume.pdf" download="Rohan-Harishchandrakar-Resume.pdf" class="btn btn-line">Download resume <span class="arrow">↓</span></a>
             </div>
           </div>
-          <div class="hero-stats fade-in d3">
-            <div class="hero-stat">
-              <div class="num"><span data-count="5">5</span><sup>+</sup></div>
-              <div class="label">Live projects</div>
-            </div>
-            <div class="hero-stat">
-              <div class="num"><span data-count="3">3</span></div>
-              <div class="label">Live dashboards</div>
-            </div>
-            <div class="hero-stat">
-              <div class="num"><span data-count="1">1</span><sup>+</sup></div>
-              <div class="label">Year in ad sales</div>
-            </div>
-          </div>
           <div class="hero-now fade-in d4">
             <img src="assets/logos/sharkninja.svg" alt="SharkNinja" onerror="this.remove()"/>
             <div class="now-text">
-              <div class="label"><span class="live-dot"></span>Currently</div>
+              <div class="label"><span class="live-dot"></span>Recently</div>
               <div class="role">Performance Data Associate Co-op <span><i class="sep">· </i>SharkNinja · 3 months</span></div>
             </div>
           </div>
@@ -797,79 +812,69 @@
         </p>
         <div class="timeline reveal">
           <div class="tl-item">
-            <div class="label">Now · Co-op</div>
-            <div class="tl-title">SharkNinja</div>
-            <div class="tl-sub">Performance Data Associate · 3 months</div>
-          </div>
-          <div class="tl-item">
             <div class="label">Now</div>
             <div class="tl-title">Rutgers Business School</div>
             <div class="tl-sub">MS, Marketing Analytics</div>
-          </div>
-          <div class="tl-item">
-            <div class="label">Before</div>
-            <div class="tl-title">Mygate</div>
-            <div class="tl-sub">Ad Sales Manager, Brand Partnerships · 1+ year</div>
           </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- SKILLS -->
-  <section id="skills" class="section">
+  <!-- EXPERIENCE -->
+  <section id="experience" class="section">
     <div class="container">
       <div class="section-head reveal">
         <div>
-          <div class="label"><span class="num">02</span>What I work with</div>
-          <h2 class="heading">skills &amp;<em>tools.</em></h2>
+          <div class="label"><span class="num">02</span>Where I've worked</div>
+          <h2 class="heading">work<em>experience.</em></h2>
         </div>
-        <p class="lead">The toolkit behind the projects below, from querying the data to shipping the product.</p>
       </div>
 
-      <div class="skills-grid">
-        <article class="skill-card wide reveal">
-          <div class="skill-top"><span class="label">Data &amp; Analytics</span><span class="skill-idx">/01</span></div>
-          <h3 class="skill-title">Visualization</h3>
-          <div class="chips">
-            <span class="chip">Tableau</span><span class="chip">SQL (MySQL, SQL Server)</span><span class="chip">Power BI (Power Query)</span><span class="chip">Excel (VLOOKUP, Conditional Formatting, Pivot Tables)</span><span class="chip">Data storytelling</span><span class="chip">Dashboard design</span><span class="chip">Data visualization</span><span class="chip">Performance analysis</span>
+      <div class="projects-list">
+
+        <article class="project exp reveal">
+          <div class="exp-side">
+            <div class="exp-logo-tile"><img class="" src="assets/logos/sharkninja.svg" alt="SharkNinja logo" onerror="this.replaceWith('SharkNinja')"/></div>
+            <div class="exp-when">
+              <div class="label">Sept 2026 – Dec 2026</div>
+              <div class="label">Needham, MA</div>
+            </div>
+          </div>
+          <div class="exp-main">
+            <h3 class="project-title">Performance Data Associate (Co-op)</h3>
+            <div class="details">
+              <ul>
+              <li>Led the move of North America and EMEA new product launch tracking from spreadsheets to one shared tracker in APEX, SharkNinja's Amazon performance platform, used by sales, key accounts, and digital marketing</li>
+              <li>Automated 16 of 25 manual launch metrics, cutting weekly meeting prep from a week to the same morning; maintained the tracker's roadmap from build through testing</li>
+              <li>Owned the mobile version of APEX from discovery to launch, adding a Teams integration that pushes real-time Amazon updates to sales teams and directors</li>
+              </ul>
+            </div>
+            <div class="tags exp-tags"><span class="tag">Snowflake</span><span class="tag">SQL</span><span class="tag">Snowflake Cortex Agent</span><span class="tag">Microsoft Teams</span><span class="tag">Excel</span><span class="tag">Stackline</span><span class="tag">Profitero</span><span class="tag">Nubimetrics</span><span class="tag">Product Discovery</span><span class="tag">Roadmapping</span><span class="tag">Stakeholder Management</span></div>
           </div>
         </article>
-        <article class="skill-card wide dark reveal">
-          <div class="skill-top"><span class="label">Product &amp; AI</span><span class="skill-idx">/02</span></div>
-          <h3 class="skill-title">Building</h3>
-          <div class="chips">
-            <span class="chip">Claude AI</span><span class="chip">Vibe coding</span><span class="chip">iOS app development</span><span class="chip">Ngrok</span><span class="chip">Prompt engineering</span><span class="chip">Convex.dev</span><span class="chip">Sendblue</span>
+
+        <article class="project exp reveal">
+          <div class="exp-side">
+            <div class="exp-logo-tile"><img class="is-mygate" src="assets/logos/mygate.png" alt="Mygate logo" onerror="this.replaceWith('Mygate')"/></div>
+            <div class="exp-when">
+              <div class="label">May 2024 – Jul 2025</div>
+              <div class="label">Bangalore, India</div>
+            </div>
+          </div>
+          <div class="exp-main">
+            <h3 class="project-title">Ad Sales Manager, Brand Partnerships</h3>
+            <div class="details">
+              <ul>
+              <li>Turned a two-year dormant account into a $120K city-wide advertising partnership with Malabar Gold &amp; Diamonds by rebuilding audience targeting and placement strategy</li>
+              <li>Tripled Manipal Hospitals' average monthly in-app clinic bookings (75 → 230) in five months by A/B testing creatives against targeted audience segments</li>
+              <li>Scoped and tracked campaign KPIs for Manipal's in-app integration, feeding results back into the product team's roadmap decisions</li>
+              </ul>
+            </div>
+            <div class="tags exp-tags"><span class="tag">HubSpot</span><span class="tag">A/B Testing</span><span class="tag">Audience Targeting</span><span class="tag">Email Marketing</span><span class="tag">Partner Marketing</span><span class="tag">Campaign KPIs</span><span class="tag">Excel</span></div>
           </div>
         </article>
-        <article class="skill-card reveal">
-          <div class="skill-top"><span class="label">Marketing</span><span class="skill-idx">/03</span></div>
-          <h3 class="skill-title">Analytics</h3>
-          <div class="chips">
-            <span class="chip">Customer segmentation</span><span class="chip">Market research</span><span class="chip">CRM</span><span class="chip">Consumer insights</span><span class="chip">Campaign analytics</span><span class="chip">AI marketing</span><span class="chip">A/B testing</span><span class="chip">Mailchimp</span>
-          </div>
-        </article>
-        <article class="skill-card reveal">
-          <div class="skill-top"><span class="label">Sales &amp; Strategy</span><span class="skill-idx">/04</span></div>
-          <h3 class="skill-title">Go-to-Market</h3>
-          <div class="chips">
-            <span class="chip">B2B sales</span><span class="chip">Ad solutions</span><span class="chip">Stakeholder communication</span><span class="chip">Revenue generation</span><span class="chip">Brand partnerships</span><span class="chip">Salesforce CRM</span><span class="chip">HubSpot CRM</span>
-          </div>
-        </article>
-        <article class="skill-card reveal">
-          <div class="skill-top"><span class="label">Currently learning</span><span class="skill-idx">/05</span></div>
-          <h3 class="skill-title">Growing</h3>
-          <div class="chips">
-            <span class="chip">Deep learning</span><span class="chip">Neural networks</span><span class="chip">Data pipeline automation</span><span class="chip">Advanced SQL</span><span class="chip">Advanced machine learning</span><span class="chip">Workflows</span>
-          </div>
-        </article>
-        <article class="skill-card wide reveal">
-          <div class="skill-top"><span class="label">Productivity</span><span class="skill-idx">/06</span></div>
-          <h3 class="skill-title">Essential Tools</h3>
-          <div class="chips">
-            <span class="chip">Microsoft Office</span><span class="chip">PowerPoint</span><span class="chip">Notion</span><span class="chip">Miro</span><span class="chip">LLMs</span>
-          </div>
-        </article>
+
       </div>
     </div>
   </section>
@@ -887,9 +892,39 @@
 
       <div class="projects-list">
 
-        <!-- F1 -->
+        <!-- Amazon -->
         <article class="project reveal">
           <div class="project-num">01</div>
+          <div class="project-meta">
+            <div class="label project-type">Marketplace Analytics · AI Agents</div>
+            <h3 class="project-title">Amazon Category Intelligence</h3>
+            <p class="tl-sub">Turning unstructured marketplace listings into agent-ready data, and documenting where the agent breaks</p>
+            <div class="status">Shipped</div>
+            <div class="tags"><span class="tag">Python</span><span class="tag">pandas</span><span class="tag">SerpAPI</span><span class="tag">Claude Agent SDK</span><span class="tag">matplotlib</span></div>
+          </div>
+          <div>
+            <p class="project-desc">Pulled 160 live Amazon listings across five search terms through a third-party API, built the normalization layer, and put a natural-language query agent on top, then spent as long testing where it breaks as building it. Code was AI-generated; I ran it, debugged it, and made every analytical call.</p>
+            <div class="details">
+              <div><div class="label">Role</div><ul><li>Solo: API integration, data normalization, brand resolution, analysis, agent design, failure testing</li></ul></div>
+              <div><div class="label">Key outputs</div><ul>
+                <li>White-label sellers hold 31% of the category shelf, more than Shark and Bissell combined</li>
+                <li>Review volume predicts demand ~2× better than search rank (ρ = +0.56 vs −0.29)</li>
+                <li>9 of 72 products on "cordless" queries are corded; Shark fields only 3 true cordless stick vacuums</li>
+                <li>7 documented agent failures, including 2 errors in my own analysis the agent surfaced</li>
+              </ul></div>
+              <p class="method">I don't write code from scratch. I direct AI to build it, then read, run and debug it myself. Here that meant catching two bugs in my own pipeline: a rank column I'd misread, and a category filter excluding Dyson for having short product titles.</p>
+            </div>
+          </div>
+          <aside class="metric">
+            <div class="metric-num">31%</div>
+            <div class="metric-label">of the category shelf held by white-label sellers</div>
+            <a href="https://github.com/r07h2003/amazon-category-intelligence" target="_blank" rel="noopener" class="text-link">View repository →</a>
+          </aside>
+        </article>
+
+        <!-- F1 -->
+        <article class="project reveal">
+          <div class="project-num">02</div>
           <div class="project-meta">
             <div class="label project-type">Data Analytics · Sports Media</div>
             <h3 class="project-title">F1 × Drive to Survive</h3>
@@ -918,57 +953,6 @@
           </aside>
         </article>
 
-        <!-- Amazon -->
-        <article class="project reveal">
-          <div class="project-num">02</div>
-          <div class="project-meta">
-            <div class="label project-type">Marketplace Analytics · AI Agents</div>
-            <h3 class="project-title">Amazon Category Intelligence</h3>
-            <div class="status">Shipped</div>
-            <div class="tags"><span class="tag">Python</span><span class="tag">pandas</span><span class="tag">SerpAPI</span><span class="tag">Claude Agent SDK</span><span class="tag">matplotlib</span></div>
-          </div>
-          <div>
-            <p class="project-desc">Pulled 160 live Amazon listings across five search terms through a third-party API, built the normalization layer, and put a natural-language query agent on top, then spent as long testing where it breaks as building it. Code was AI-generated; I ran it, debugged it, and made every analytical call.</p>
-            <div class="details">
-              <div><div class="label">Role</div><ul><li>Solo: API integration, data normalization, brand resolution, analysis, agent design, failure testing</li></ul></div>
-              <div><div class="label">Key outputs</div><ul>
-                <li>White-label sellers hold 31% of the category shelf, more than Shark and Bissell combined</li>
-                <li>Review volume predicts demand ~2× better than search rank (ρ = +0.56 vs −0.29)</li>
-                <li>9 of 72 products on "cordless" queries are corded; Shark fields only 3 true cordless stick vacuums</li>
-                <li>7 documented agent failures, including 2 errors in my own analysis the agent surfaced</li>
-              </ul></div>
-              <p class="method">I don't write code from scratch. I direct AI to build it, then read, run and debug it myself. Here that meant catching two bugs in my own pipeline: a rank column I'd misread, and a category filter excluding Dyson for having short product titles.</p>
-            </div>
-          </div>
-          <aside class="metric">
-            <div class="metric-num">31%</div>
-            <div class="metric-label">of the category shelf held by white-label sellers</div>
-            <a href="https://github.com/r07h2003/amazon-category-intelligence" target="_blank" rel="noopener" class="text-link">View repository →</a>
-          </aside>
-        </article>
-
-        <!-- Resume tailoring -->
-        <article class="project reveal">
-          <div class="project-num">03</div>
-          <div class="project-meta">
-            <div class="label project-type">Tool · AI · Automation</div>
-            <h3 class="project-title">Resume Tailoring Workflow</h3>
-            <div class="status">Shipped</div>
-            <div class="tags"><span class="tag">Google AI</span><span class="tag">Automation</span><span class="tag">NLP</span></div>
-          </div>
-          <div>
-            <p class="project-desc">A workflow using Google's Anti-Gravity tool to automatically tailor resumes to job descriptions: matching keywords, restructuring bullets, and surfacing the most relevant experience for each application.</p>
-            <div class="details">
-              <div><div class="label">Role</div><ul><li>Designer: workflow architecture and prompt engineering</li></ul></div>
-              <div><div class="label">Impact</div><ul><li>Reduced tailoring time from 45 min to under 5 min per application</li></ul></div>
-            </div>
-          </div>
-          <aside class="metric">
-            <div class="metric-num">45→5 <small>min</small></div>
-            <div class="metric-label">tailoring time per application</div>
-          </aside>
-        </article>
-
       </div>
     </div>
   </section>
@@ -983,7 +967,7 @@
       <div class="showcase-grid">
         <div class="reveal">
           <div class="kicker">iMessage AI Agent · Powered by Claude SDK</div>
-          <p class="lead">Rosco is a <strong>personal AI chief of staff</strong> that lives in my iMessage. It manages my emails, tracks internship opportunities, monitors my calendar, and sends daily briefings, all through a simple text conversation. Built on the <strong>Claude Agent SDK with persistent memory</strong> that learns my preferences over time. Code was AI-generated; I directed the build, debugged the pipeline when it broke, and made every product decision.</p>
+          <p class="lead">Rosco is a <strong>personal AI chief of staff</strong> that lives in my iMessage. It manages my emails, tracks internship opportunities, monitors my calendar, and sends daily briefings, all through a simple text conversation. Built on the <strong>Claude Agent SDK</strong>; I <strong>integrated an open-source persistent memory layer</strong> that learns my preferences over time. Code was AI-generated; I directed the build, debugged the pipeline when it broke, and made every product decision.</p>
           <div class="facts">
             <div class="fact"><div class="label">Role</div><p>Founder: product spec, UX design, AI-assisted development</p></div>
             <div class="fact"><div class="label">Status</div><p>Shipped · Running locally</p></div>
@@ -1011,40 +995,38 @@
     </div>
   </section>
 
-  <!-- FLOOF -->
-  <section id="floof" class="showcase floof">
+  <!-- BACKHOME (flagship) -->
+  <section id="backhome" class="showcase city">
     <div class="container">
       <div class="reveal">
-        <div class="label"><span class="num">05</span>Product in development · App Store launch planned</div>
-        <h2 class="heading">floof<em>app.</em></h2>
+        <div class="label"><span class="num">05</span>Flagship project · Working prototype, in active development</div>
+        <h2 class="heading">Back<em>Home.</em></h2>
       </div>
+      <a href="backhome/index.html" class="city-shot reveal" aria-label="Open the BackHome case study">
+        <div class="bar" aria-hidden="true"><i></i><i></i><i></i><span>BackHome · MG Road + Brigade Road · local build</span></div>
+        <img src="assets/backhome/hero.jpg" width="2400" height="1200" loading="lazy" alt="Aerial view of the BackHome 3D model of central Bengaluru, built from OpenStreetMap data"/>
+      </a>
+      <div class="label city-credit">Screenshot from the running prototype · Map data © OpenStreetMap contributors</div>
       <div class="showcase-grid">
         <div class="reveal">
-          <div class="kicker">AI-Powered Pet Health Tracking</div>
-          <p class="lead">Floof is a <strong>calm, gentle care tracking app</strong> for pet parents, built end-to-end using Claude as a vibe coding partner. It tracks sleep, feeding, activity, and bathroom habits, then surfaces <strong>AI-powered wellness insights</strong> in a personalized health score.</p>
+          <div class="kicker">Geospatial Engineering · Interactive 3D · Product Development</div>
+          <p class="city-tagline">Walk the streets you miss.</p>
+          <p class="lead">What if you could walk through your neighbourhood even when you're 5,000 miles away? Starting with <strong>MG Road and Brigade Road in Bengaluru</strong>, I developed an interactive, geographically grounded digital environment that transforms <strong>real-world mapping data into a walkable 3D experience</strong>.</p>
           <div class="facts">
-            <div class="fact"><div class="label">Role</div><p>Founder: product spec, UX design, AI-assisted development</p></div>
-            <div class="fact"><div class="label">Status</div><p>In development · App Store launch planned</p></div>
-            <div class="fact full"><div class="label">Built with</div><p>Claude AI · Vibe coding · iOS · AI health scoring</p></div>
+            <div class="fact"><div class="label">Status</div><p>Working prototype · In active development</p></div>
+            <div class="fact"><div class="label">Walk it</div><p>Click-to-enter, first-person walking, live minimap, free flight</p></div>
+            <div class="fact full"><div class="label">Built with</div><p>React · TypeScript · Vite · Three.js · WebGL · Node.js · OpenStreetMap · Overpass API</p></div>
           </div>
-          <a href="https://github.com/r07h2003/Floof" target="_blank" rel="noopener" class="btn btn-brand">View build log <span class="arrow">→</span></a>
+          <div class="city-ctas">
+            <a href="backhome/index.html" class="btn btn-brand">Read the case study <span class="arrow">→</span></a>
+          </div>
         </div>
-        <div class="phone-col reveal">
-          <div class="carousel" data-carousel aria-roledescription="carousel" aria-label="Floof app screenshots">
-            <div class="phone-stage">
-              <div class="phone" data-float>
-                <div class="screen">
-                  <img src="assets/floof/01-splash.jpg" alt="Splash Screen: calm, gentle care tracking"/>
-                  <img src="assets/floof/02-onboarding.jpg" alt="Onboarding: pet species selection" loading="lazy"/>
-                  <img src="assets/floof/03-plan.jpg" alt="Personalized Plan: AI-generated care plan" loading="lazy"/>
-                  <img src="assets/floof/04-home.jpg" alt="Home Dashboard: daily tracking overview" loading="lazy"/>
-                  <img src="assets/floof/05-routine.jpg" alt="Routine View: daily schedule tracking" loading="lazy"/>
-                  <img src="assets/floof/06-wellness.jpg" alt="Wellness Insights: health score &amp; trends" loading="lazy"/>
-                </div>
-              </div>
-              <button class="car-btn prev" aria-label="Previous screenshot">‹</button>
-              <button class="car-btn next" aria-label="Next screenshot">›</button>
-            </div>
+        <div class="reveal">
+          <div class="city-stats">
+            <div class="fact"><div class="metric-num">4.1<small> km²</small></div><div class="metric-label">of central Bengaluru, modelled at one metre per unit</div></div>
+            <div class="fact"><div class="metric-num">2,901</div><div class="metric-label">buildings from real OpenStreetMap footprints</div></div>
+            <div class="fact"><div class="metric-num">200<small> m</small></div><div class="metric-label">guided Brigade Road walk past 36 mapped businesses</div></div>
+            <div class="fact"><div class="metric-num">35</div><div class="metric-label">automated tests passing</div></div>
           </div>
         </div>
       </div>
@@ -1149,11 +1131,81 @@
     </div>
   </section>
 
+  <!-- SKILLS -->
+  <section id="skills" class="section">
+    <div class="container">
+      <div class="section-head reveal">
+        <div>
+          <div class="label"><span class="num">08</span>What I work with</div>
+          <h2 class="heading">skills &amp;<em>tools.</em></h2>
+        </div>
+        <p class="lead">The toolkit behind the projects below, from querying the data to shipping the product.</p>
+      </div>
+
+      <div class="skills-grid">
+        <article class="skill-card wide reveal">
+          <div class="skill-top"><span class="label">Product</span><span class="skill-idx">/01</span></div>
+          <div class="chips">
+            <span class="chip">Product Discovery</span><span class="chip">Requirements Gathering</span><span class="chip">Backlog Prioritization</span><span class="chip">Roadmapping</span><span class="chip">Stakeholder Management</span><span class="chip">Internal Tools</span>
+          </div>
+        </article>
+        <article class="skill-card wide reveal">
+          <div class="skill-top"><span class="label">Data &amp; Analytics</span><span class="skill-idx">/02</span></div>
+          <h3 class="skill-title">Visualization</h3>
+          <div class="chips">
+            <span class="chip">Tableau</span><span class="chip">SQL (MySQL, SQL Server)</span><span class="chip">Snowflake</span><span class="chip">Power BI (Power Query)</span><span class="chip">Excel (VLOOKUP, Conditional Formatting, Pivot Tables)</span><span class="chip">Data storytelling</span><span class="chip">Dashboard design</span><span class="chip">Data visualization</span><span class="chip">Performance analysis</span>
+          </div>
+        </article>
+        <article class="skill-card wide reveal">
+          <div class="skill-top"><span class="label">Marketplace Analytics</span><span class="skill-idx">/03</span></div>
+          <div class="chips">
+            <span class="chip">Stackline</span><span class="chip">Profitero</span><span class="chip">Nubimetrics</span>
+          </div>
+        </article>
+        <article class="skill-card wide dark reveal">
+          <div class="skill-top"><span class="label">Product &amp; AI</span><span class="skill-idx">/04</span></div>
+          <h3 class="skill-title">Building</h3>
+          <div class="chips">
+            <span class="chip">Claude AI</span><span class="chip">Vibe coding</span><span class="chip">iOS app development</span><span class="chip">Ngrok</span><span class="chip">Prompt engineering</span><span class="chip">Convex.dev</span><span class="chip">Sendblue</span><span class="chip">API Data Pipelines</span>
+          </div>
+        </article>
+        <article class="skill-card reveal">
+          <div class="skill-top"><span class="label">Marketing</span><span class="skill-idx">/05</span></div>
+          <h3 class="skill-title">Analytics</h3>
+          <div class="chips">
+            <span class="chip">Customer segmentation</span><span class="chip">Market research</span><span class="chip">CRM</span><span class="chip">Consumer insights</span><span class="chip">Campaign analytics</span><span class="chip">AI marketing</span><span class="chip">A/B testing</span><span class="chip">Mailchimp</span>
+          </div>
+        </article>
+        <article class="skill-card reveal">
+          <div class="skill-top"><span class="label">Sales &amp; Strategy</span><span class="skill-idx">/06</span></div>
+          <h3 class="skill-title">Go-to-Market</h3>
+          <div class="chips">
+            <span class="chip">B2B sales</span><span class="chip">Ad solutions</span><span class="chip">Stakeholder communication</span><span class="chip">Revenue generation</span><span class="chip">Brand partnerships</span><span class="chip">Salesforce CRM</span><span class="chip">HubSpot CRM</span>
+          </div>
+        </article>
+        <article class="skill-card reveal">
+          <div class="skill-top"><span class="label">Currently learning</span><span class="skill-idx">/07</span></div>
+          <h3 class="skill-title">Growing</h3>
+          <div class="chips">
+            <span class="chip">Deep learning</span><span class="chip">Neural networks</span><span class="chip">Advanced SQL</span><span class="chip">Advanced machine learning</span><span class="chip">Workflows</span>
+          </div>
+        </article>
+        <article class="skill-card wide reveal">
+          <div class="skill-top"><span class="label">Productivity</span><span class="skill-idx">/08</span></div>
+          <h3 class="skill-title">Essential Tools</h3>
+          <div class="chips">
+            <span class="chip">Microsoft Office</span><span class="chip">PowerPoint</span><span class="chip">Notion</span><span class="chip">Miro</span><span class="chip">LLMs</span>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
   <!-- CONTACT -->
   <section id="contact" class="contact">
     <div class="container">
       <div class="reveal">
-        <div class="label"><span class="num">08</span>Get in touch</div>
+        <div class="label"><span class="num">09</span>Get in touch</div>
         <h2 class="heading">let's<em>talk.</em></h2>
       </div>
       <div class="contact-grid">
@@ -1217,7 +1269,7 @@
 
     // Active nav: the section crossing the middle of the viewport
     const navLinks = document.querySelectorAll('.nav-links a, .mobile-menu li a');
-    const navFor = { rosco: 'projects', floof: 'projects' };
+    const navFor = { rosco: 'projects', backhome: 'projects' };
     const setActive = id => navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + id));
     const navObs = new IntersectionObserver(entries => {
       entries.forEach(e => { if (e.isIntersecting) setActive(navFor[e.target.id] || e.target.id); });
@@ -1241,27 +1293,6 @@
     addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
     addEventListener('resize', onScroll);
     onScroll();
-
-    // Count-up stats
-    const countObs = new IntersectionObserver(entries => {
-      entries.forEach(e => {
-        if (!e.isIntersecting) return;
-        countObs.unobserve(e.target);
-        if (reduceMotion) return;
-        const end = +e.target.dataset.count, dur = 1400;
-        e.target.textContent = '0';
-        setTimeout(() => {
-          const start = performance.now();
-          const step = now => {
-            const k = Math.min((now - start) / dur, 1);
-            e.target.textContent = Math.round(end * (1 - Math.pow(1 - k, 3)));
-            if (k < 1) requestAnimationFrame(step);
-          };
-          requestAnimationFrame(step);
-        }, 700);
-      });
-    });
-    document.querySelectorAll('[data-count]').forEach(el => countObs.observe(el));
 
     // Carousels: dots, buttons, swipe, arrow keys; autoplay only while on screen and not hovered
     document.querySelectorAll('[data-carousel]').forEach(root => {
